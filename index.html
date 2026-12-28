@@ -1,32 +1,139 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SolarNest Energy — Rooftop solar &amp; batteries | Freiburg</title>
-<meta name="description" content="Solar panels, batteries and honest payback maths">
-<link rel="stylesheet" href="styles.css"></head><body>
-<header><div class="logo">SolarNest<span>Energy</span></div>
-<button id="cartBtn">Cart (0)</button></header>
-<main><section class="hero"><div class="badge">Freiburg · Europe</div>
-<h1>Solar panels, batteries and honest payback maths</h1><p>SolarNest Energy — Rooftop solar &amp; batteries. Prices in euro (€). Book on WhatsApp, we reply within one working day.</p></section>
-<section class="slider" id="slider" aria-label="Featured slider"><div id="slides"></div>
-<button class="arrow" id="prev" aria-label="Previous">‹</button><button class="arrow" id="next" aria-label="Next">›</button>
-<div id="dots"></div></section>
-<p id="countdown">Deal ends soon</p>
-<div class="toolbar"><input id="search" type="search" placeholder="Search…" aria-label="Search">
-<select id="sort" aria-label="Sort"><option value="featured">Featured</option><option value="low">Price: low to high</option>
-<option value="high">Price: high to low</option><option value="name">Name A–Z</option></select></div>
-<div class="toolbar" id="cats"></div><p id="count"></p>
-<section class="grid" id="grid"></section>
-<section class="testis"><h2>What customers say</h2>
-<p class="testi on">“Beautiful quality and fast, friendly service.” — Anna, Freiburg</p>
-<p class="testi">“Ordered on WhatsApp, everything arrived exactly as described.” — Jonas, Berlin</p>
-<p class="testi">“My favourite local find this year. Highly recommended.” — Sofia, Milan</p></section>
-<section class="admin"><h2>Admin — add item</h2><p>Saved in this browser only (localStorage). Real shared admin needs a backend.</p>
-<form id="adminForm"><input id="aName" placeholder="Item name" required><input id="aCat" placeholder="Category">
-<input id="aPrice" type="number" min="0" step="0.01" placeholder="Price €"><input id="aDesc" placeholder="Short description">
-<button type="submit">Add item</button></form></section></main>
-<aside id="drawer"><h2>Your booking</h2><div id="cartItems"></div>
-<p id="cartTotal"></p><button id="checkout">Book on WhatsApp</button></aside>
-<div id="qv"><div id="qvCard"><button id="qvClose" aria-label="Close">×</button><div id="qvBody"></div></div></div>
-<footer><strong>SolarNest Energy</strong> · Freiburg · WhatsApp: +92 301 2481127 ·
-Email: <a href="mailto:aibcsuleman2105@gmail.com">aibcsuleman2105@gmail.com</a><br>Demo storefront — orders are confirmed on WhatsApp before payment.</footer>
-<script src="data.js"></script><script src="app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SolarNest Energy — Rooftop Solar, Freiburg</title>
+<meta name="description" content="Rooftop solar, batteries and wallboxes in Freiburg. Calculate panels, savings and payback live.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800;900&family=Playfair+Display:ital,wght@1,400;1,500;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="nav">
+  <a class="brand" href="#top">SOLAR<em>nest</em></a>
+  <nav id="nav-links"><a href="#builder">Calculator</a><a href="#rail">Systems</a><a href="#story">Installers</a><a href="#book">Quote</a></nav>
+  <div class="nav-actions">
+    <button id="cart-btn" aria-label="Open Quote">Quote <span id="cart-badge">0</span></button>
+    <button id="burger" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<div class="hero-pin" id="top">
+  <section class="hero" id="hero">
+    <img class="hero-img" id="hero-img" src="assets/hero.jpg" alt="SolarNest Energy in Freiburg" fetchpriority="high">
+    <div class="hero-shade" id="hero-shade"></div>
+    <div class="hero-text" id="hero-text">
+      <p class="eyebrow">Freiburg · Vauban · Est. 2015</p>
+      <h1>YOUR ROOF,<br><em>paying you back.</em></h1>
+      <p class="hero-sub">Solar panels, batteries and wallboxes installed by our own Freiburg team. Move two sliders and see your numbers, honestly.</p>
+      <div class="hero-btns">
+        <a href="#builder" class="btn accent">Calculate my savings</a>
+        <a href="#rail" class="btn ghost">See systems</a>
+      </div>
+    </div>
+    <div class="hero-meta" id="hero-meta"><span>Free roof check</span><span>Own installers</span><span>25-yr panel warranty</span></div>
+  </section>
+</div>
+
+<div class="marquee"><div class="marquee-track"><span>Own installation team</span><i>◆</i><span>25-year warranty</span><i>◆</i><span>Battery-ready</span><i>◆</i><span>Wallbox included options</span><i>◆</i><span>Freiburg & region</span><i>◆</i><span>Own installation team</span><i>◆</i><span>25-year warranty</span><i>◆</i><span>Battery-ready</span><i>◆</i><span>Wallbox included options</span><i>◆</i><span>Freiburg & region</span><i>◆</i></div></div>
+
+<section class="builder" id="builder">
+  <div class="sec-head reveal">
+    <p class="eyebrow">Savings Calculator</p>
+    <h2>RUN <em>your numbers.</em></h2>
+    <p>Roof size and current bill in, panels and payback out. Indicative figures — the free roof check makes them exact.</p>
+  </div>
+
+  <div class="builder-grid">
+    <div>
+      <div class="slider-row">
+        <label for="solar-roof">Usable roof area <output id="solar-roof-out">40 m²</output></label>
+        <input type="range" id="solar-roof" min="15" max="120" step="1" value="40">
+      </div>
+      <div class="slider-row">
+        <label for="solar-bill">Current electricity bill <output id="solar-bill-out">€140 / month</output></label>
+        <input type="range" id="solar-bill" min="40" max="400" step="5" value="140">
+      </div>
+      <div class="opt-group"><h3>Roof orientation</h3><div class="pills" id="solar-orient"></div></div>
+      <label class="check-row"><input type="checkbox" id="solar-battery"><span>Add 10 kWh home battery</span><b>+€5,200</b></label>
+    </div>
+    <aside class="panel">
+      <div class="panel-visual"><img src="assets/panel.jpg" alt="Solar panels">
+        <span class="visual-badge" id="solar-panels"></span></div>
+      <div class="panel-row"><span>Yearly yield</span><span id="solar-yield"></span></div>
+      <div class="panel-row"><span>You save</span><strong id="solar-savings">€0</strong></div>
+      <div class="panel-row"><span>System price (indicative)</span><span id="solar-price"></span></div>
+      <div class="panel-row"><span>Payback</span><span id="solar-payback"></span></div>
+      <div class="progress"><div id="solar-progress"></div></div>
+      <p class="hint" id="solar-hint"></p>
+      <a href="#book" class="btn accent full">Book my free roof check</a>
+    </aside>
+  </div>
+</section>
+
+<section id="rail-sec">
+  <div class="sec-head row reveal">
+    <div><p class="eyebrow">Systems & Add-ons</p><h2>WHAT WE <em>install</em></h2></div>
+    <div class="rail-btns">
+      <button id="rail-prev" aria-label="Previous">←</button>
+      <button id="rail-next" aria-label="Next">→</button>
+    </div>
+  </div>
+  <div class="rail" id="rail"></div>
+  <p class="rail-hint">Drag or use the arrows · demo prices</p>
+</section>
+
+<section class="story" id="story">
+  <div class="story-img reveal"><img src="assets/install.jpg" alt="SolarNest installer fitting rooftop panels" loading="lazy"></div>
+  <div class="story-text reveal">
+    <p class="eyebrow">Our Installers</p>
+    <h2>NO SUBCONTRACTORS.<br><em>Ever.</em></h2>
+    <p>The people who survey your roof are the people who climb it. Our own electricians and roofers, employed in Freiburg since 2015.</p><p>That is why we can warranty the whole system — panels, mounting, wiring and the roof beneath — for 25 years.</p>
+    <div class="stats"><div><strong>1,900+</strong><span>roofs completed</span></div><div><strong>25 yrs</strong><span>system warranty</span></div><div><strong>3 weeks</strong><span>survey to switch-on</span></div></div>
+  </div>
+</section>
+
+<section class="gallery"><figure class="reveal"><img src="assets/hero.jpg" alt="Vauban rooftop" loading="lazy"><figcaption>Vauban rooftop</figcaption></figure><figure class="reveal"><img src="assets/engineer.jpg" alt="Final inspection" loading="lazy"><figcaption>Final inspection</figcaption></figure><figure class="reveal"><img src="assets/charger.jpg" alt="Wallbox at home" loading="lazy"><figcaption>Wallbox at home</figcaption></figure></section>
+
+<section class="book" id="book">
+  <img class="book-bg" src="assets/hero.jpg" alt="" loading="lazy">
+  <div class="book-shade"></div>
+  <div class="book-card reveal">
+    <p class="eyebrow">Quote request</p>
+    <h2>BOOK A <em>free roof check</em></h2>
+    <p class="book-summary" id="book-summary">A roof check takes 40 minutes and costs nothing. You get exact figures, not a sales script.</p>
+    <form id="book-form">
+      <label>Name<input required id="f-name" type="text" placeholder="Your name"></label>
+      <div class="form-row">
+        <label>Date<input required type="date" id="f-date"></label>
+        <label>Home type<select id="f-select"><option>Detached house</option><option>Semi-detached</option><option>Terraced</option><option>Apartment building</option></select></label>
+      </div>
+      <button class="btn accent full" type="submit">Send on WhatsApp</button>
+      <p class="demo-note">This opens WhatsApp with your details filled in — nothing is booked or charged until SolarNest Energy confirms.</p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="brand">SOLAR<em>nest</em></div>
+  <p>Vauban, Freiburg · Mon–Fri 08:00–18:00</p>
+  <p><a href="https://wa.me/923012481127">WhatsApp 0301-2481127</a> · <a href="mailto:aibcsuleman2105@gmail.com">aibcsuleman2105@gmail.com</a></p>
+  <p>Demo website — prices are illustrative.</p>
+</footer>
+
+<div id="drawer-shade"></div>
+<aside id="drawer" aria-label="Quote">
+  <div class="drawer-head"><h3>Your <em>quote</em></h3><button id="drawer-close" aria-label="Close">✕</button></div>
+  <ul id="drawer-list"></ul>
+  <p id="drawer-empty">Nothing here yet. Add something you like.</p>
+  <div class="drawer-foot">
+    <div class="panel-row"><span>Total (demo prices)</span><strong id="drawer-total">€0</strong></div>
+    <button id="drawer-order" class="btn accent full" disabled>Order on WhatsApp</button>
+    <p class="demo-note">Opens WhatsApp with your order — payment is arranged with SolarNest Energy directly.</p>
+  </div>
+</aside>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

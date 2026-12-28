@@ -1,87 +1,178 @@
+const SITE = {"name": "SolarNest Energy", "formTitle": "Quote request", "formSelectLabel": "Home type", "defaultSummary": "A roof check takes 40 minutes and costs nothing. You get exact figures, not a sales script."};
+const ITEMS = [{"id": "panel-440", "tag": "Panels", "name": "440W Glass-Glass Panel", "desc": "Bifacial, hail-tested, 25-year warranty.", "price": 189, "img": "assets/panel.jpg"}, {"id": "battery-10", "tag": "Storage", "name": "Home Battery 10 kWh", "desc": "Evenings powered by your own afternoon.", "price": 5200, "img": "assets/battery.jpg"}, {"id": "inverter", "tag": "Inverter", "name": "Hybrid Inverter 8 kW", "desc": "Battery-ready, app monitoring included.", "price": 1450, "img": "assets/inverter.jpg"}, {"id": "wallbox", "tag": "Charging", "name": "Wallbox 11 kW", "desc": "Charges the car from surplus sunshine first.", "price": 890, "img": "assets/charger.jpg"}, {"id": "heatpump", "tag": "Heating", "name": "Heat Pump, Solar-Ready", "desc": "Runs hardest when your roof produces most.", "price": 9800, "img": "assets/heatpump.jpg"}, {"id": "install-pack", "tag": "Service", "name": "Installation & Grid Paperwork", "desc": "Scaffolding, mounting, registration — handled.", "price": 1600, "img": "assets/install.jpg"}];
+const SOLAR = {"orientations": [{"label": "South", "factor": 1.0}, {"label": "South-East / West", "factor": 0.94}, {"label": "East–West", "factor": 0.86}, {"label": "North-ish", "factor": 0.68}]};
 
-const KEY='10-solarnest-energy-admin-items'; const WA='923012481127';
-let cart=[]; let items=[...window.SITE_ITEMS];
-try{ const saved=JSON.parse(localStorage.getItem(KEY)||'[]'); items=items.concat(saved);}catch(e){}
-const $=s=>document.querySelector(s);
-function money(n){return '€'+Number(n).toLocaleString('en-IE');}
-function cats(){return ['All',...new Set(items.map(i=>i.cat))];}
-function renderCats(){ $('#cats').innerHTML=cats().map(c=>`<button class="chip" data-cat="${c}">${c}</button>`).join('');
- document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');render();});
- const first=document.querySelector('.chip'); if(first)first.classList.add('on'); }
-function current(){ const q=($('#search').value||'').toLowerCase();
- const cat=(document.querySelector('.chip.on')||{}).dataset?.cat||'All';
- let list=items.filter(i=>(cat==='All'||i.cat===cat)&&(i.name+' '+i.cat+' '+i.desc).toLowerCase().includes(q));
- const pr=$('#priceRange'); if(pr) list=list.filter(i=>i.price<=Number(pr.value));
- const s=$('#sort').value; if(s==='low')list.sort((a,b)=>a.price-b.price); if(s==='high')list.sort((a,b)=>b.price-a.price);
- if(s==='name')list.sort((a,b)=>a.name.localeCompare(b.name)); return list; }
-function render(){ const list=current();
- $('#grid').innerHTML=list.length?list.map(i=>`<article class="card reveal"><button class="wish heart" aria-label="Wishlist" onclick="toggleWish('${i.name.replace(/'/g,"\\'")}',this)">${wishlist().includes(i.name)?'♥':'♡'}</button><div class="art" onclick="quickView('${i.name.replace(/'/g,"\\'")}')">${i.emoji||'✦'}</div>
- <span class="tag">${i.cat}</span><h3>${i.name}</h3><p>${i.desc}</p>
- <div class="row"><strong>${i.price===0?'Free':money(i.price)}</strong>
- <button onclick="addToCart('${i.name.replace(/'/g,"\\'")}',${i.price})">${window.SITE_MODE==='booking'?'Book':'Add to cart'}</button></div></article>`).join('')
- :'<p class="empty">No results. Try another search.</p>';
- $('#count').textContent=list.length+' items'; }
-function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); requestAnimationFrame(()=>t.classList.add('show')); setTimeout(()=>{t.classList.remove('show'); setTimeout(()=>t.remove(),300);},2400); }
-function addToCart(name,price){ const f=cart.find(c=>c.name===name); if(f)f.qty++; else cart.push({name,price,qty:1}); renderCart(); toast(name+' added'); }
-const WKEY='10-solarnest-energy-wishlist';
-function wishlist(){ try{return JSON.parse(localStorage.getItem(WKEY)||'[]');}catch(e){return[];} }
-function toggleWish(name,btn){ let w=wishlist(); const on=w.includes(name);
- w=on?w.filter(x=>x!==name):[...w,name]; localStorage.setItem(WKEY,JSON.stringify(w));
- if(btn){btn.textContent=w.includes(name)?'♥':'♡'; btn.classList.toggle('on',w.includes(name));}
- toast(on?'Removed from wishlist':'Saved to wishlist'); }
-function quickView(name){ const i=items.find(x=>x.name===name); if(!i)return;
- $('#qvBody').innerHTML=`<div class="art">${i.emoji||'✦'}</div><span class="tag">${i.cat}</span><h3>${i.name}</h3><p>${i.desc}</p><p><strong>${i.price===0?'Free':money(i.price)}</strong></p><div class="row"><button onclick="addToCart('${i.name.replace(/'/g,"\\'")}',${i.price})">${window.SITE_MODE==='booking'?'Book now':'Add to cart'}</button><button class="wish" onclick="toggleWish('${i.name.replace(/'/g,"\\'")}',this)">${wishlist().includes(i.name)?'♥':'♡'}</button></div>`;
- $('#qv').classList.add('open'); }
-function renderCart(){ const n=cart.reduce((a,c)=>a+c.qty,0), total=cart.reduce((a,c)=>a+c.qty*c.price,0);
- $('#cartBtn').textContent=`Cart (${n}) · ${money(total)}`;
- $('#cartItems').innerHTML=cart.length?cart.map((c,i)=>`<div class="row"><span>${c.name} × ${c.qty}</span><span>${money(c.price*c.qty)} <button onclick="removeItem(${i})">×</button></span></div>`).join(''):'<p>Your cart is empty.</p>';
- $('#cartTotal').textContent='Total: '+money(total); }
-function removeItem(i){cart.splice(i,1);renderCart();}
-function checkout(){ if(!cart.length){alert('Cart is empty');return;}
- const lines=cart.map(c=>`• ${c.name} × ${c.qty} = ${money(c.price*c.qty)}`);
- const total=cart.reduce((a,c)=>a+c.qty*c.price,0);
- const msg=`Hello SolarNest Energy, I would like to order/book:\n${lines.join('\n')}\nTotal: ${money(total)}\nName: \nAddress/Date: `;
- window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(msg),'_blank'); }
-document.addEventListener('DOMContentLoaded',()=>{ renderCats(); render(); renderCart();
- $('#search').addEventListener('input',render); $('#sort').addEventListener('change',render);
- $('#cartBtn').onclick=()=>$('#drawer').classList.toggle('open');
- $('#checkout').onclick=checkout;
- // Featured slider: auto-play, arrows, dots, swipe
- const slides=items.slice(0,4); let cur=0, timer;
- $('#slides').innerHTML=slides.map((i,n)=>`<div class="slide${n===0?' on':''}"><div class="slideArt">${i.emoji||'✦'}</div><div><span class="tag">Featured · ${i.cat}</span><h2>${i.name}</h2><p>${i.desc}</p><strong>${i.price===0?'Free':money(i.price)}</strong> <button onclick="quickView('${i.name.replace(/'/g,"\\'")}')">Quick view</button></div></div>`).join('');
- $('#dots').innerHTML=slides.map((_,n)=>`<button class="dot${n===0?' on':''}" aria-label="Slide ${n+1}"></button>`).join('');
- function go(n){ cur=(n+slides.length)%slides.length;
-   document.querySelectorAll('.slide').forEach((el,k)=>el.classList.toggle('on',k===cur));
-   document.querySelectorAll('.dot').forEach((el,k)=>el.classList.toggle('on',k===cur)); }
- function auto(){ clearInterval(timer); timer=setInterval(()=>go(cur+1),3500); }
- $('#prev').onclick=()=>{go(cur-1);auto();}; $('#next').onclick=()=>{go(cur+1);auto();};
- document.querySelectorAll('.dot').forEach((d,n)=>d.onclick=()=>{go(n);auto();});
- let tx=null; const sl=$('#slider');
- sl.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
- sl.addEventListener('touchend',e=>{ if(tx===null)return; const dx=e.changedTouches[0].clientX-tx;
-   if(Math.abs(dx)>40) go(cur+(dx<0?1:-1)); tx=null; auto(); },{passive:true});
- sl.addEventListener('mouseenter',()=>clearInterval(timer)); sl.addEventListener('mouseleave',auto); auto();
- // Reveal on scroll
- const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');}),{threshold:.12});
- document.querySelectorAll('.reveal,.hero').forEach(el=>io.observe(el));
- const mo=new MutationObserver(()=>document.querySelectorAll('.reveal:not(.in)').forEach(el=>io.observe(el)));
- mo.observe($('#grid'),{childList:true});
- // Countdown deal (if present)
- const cd=$('#countdown'); if(cd){ const end=Date.now()+1000*60*60*26;
-   setInterval(()=>{ let d=Math.max(0,end-Date.now()); const h=Math.floor(d/3.6e6),m=Math.floor(d%3.6e6/6e4),sec=Math.floor(d%6e4/1e3);
-     cd.textContent=`Deal ends in ${h}h ${String(m).padStart(2,'0')}m ${String(sec).padStart(2,'0')}s`; },1000); }
- // Testimonial slider (if present)
- const ts=document.querySelectorAll('.testi'); if(ts.length){ let ti=0;
-   setInterval(()=>{ ts[ti].classList.remove('on'); ti=(ti+1)%ts.length; ts[ti].classList.add('on'); },4200); }
- const pr=$('#priceRange'); if(pr){ const lab=$('#priceLabel');
-   const upd=()=>{lab.textContent='Max €'+Number(pr.value).toLocaleString('en-IE'); render();};
-   pr.addEventListener('input',upd); lab.textContent='Max €'+Number(pr.value).toLocaleString('en-IE'); }
- $('#qvClose').onclick=()=>$('#qv').classList.remove('open');
- $('#qv').addEventListener('click',e=>{if(e.target.id==='qv')e.target.classList.remove('open');});
- $('#adminForm').addEventListener('submit',e=>{e.preventDefault();
-  const item={name:$('#aName').value.trim(),cat:$('#aCat').value.trim()||'New',price:Number($('#aPrice').value||0),desc:$('#aDesc').value.trim(),emoji:'✦'};
-  if(!item.name)return; items.push(item);
-  let saved=[]; try{saved=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(err){}
-  saved.push(item); localStorage.setItem(KEY,JSON.stringify(saved));
-  e.target.reset(); renderCats(); render(); toast('Item added (saved in this browser)');});
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const eur = n => '€' + Math.round(n).toLocaleString('en-US');
+
+/* nav */
+const nav = $('#nav');
+addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 60), {passive:true});
+$('#burger').onclick = () => $('#nav-links').classList.toggle('open');
+$$('#nav-links a').forEach(a => a.onclick = () => $('#nav-links').classList.remove('open'));
+
+/* pinned hero scroll-zoom */
+const heroPin = $('.hero-pin'), heroImg = $('#hero-img'), heroText = $('#hero-text'),
+      heroShade = $('#hero-shade'), heroMeta = $('#hero-meta');
+let ticking = false;
+function heroZoom(){
+  const total = Math.max(1, heroPin.offsetHeight - innerHeight);
+  const p = Math.min(1, Math.max(0, scrollY / total));
+  heroImg.style.transform = `scale(${1.02 + p * 0.55})`;
+  heroImg.style.objectPosition = `center ${62 - p * 14}%`;
+  const fade = Math.max(0, 1 - p * 1.9);
+  heroText.style.opacity = fade;
+  heroText.style.transform = `translateY(${-p * 90}px)`;
+  heroMeta.style.opacity = fade;
+  heroShade.style.background = `linear-gradient(180deg,rgba(8,8,8,${.55 + p*.3}),rgba(8,8,8,${.08 + p*.35}) 38%,rgba(8,8,8,.92) 90%)`;
+  ticking = false;
+}
+addEventListener('scroll', () => { if(!ticking){ ticking = true; requestAnimationFrame(heroZoom); } }, {passive:true});
+heroZoom();
+
+/* reveal */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+}), {threshold:.12});
+$$('.reveal').forEach(el => io.observe(el));
+
+/* toast */
+let toastTimer;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+/* cart + drawer */
+const cart = new Map();
+let cartHook = null;
+function cartCount(){ return [...cart.values()].reduce((s,i) => s + i.qty, 0); }
+function cartTotal(){ return [...cart.values()].reduce((s,i) => s + i.price * i.qty, 0); }
+function renderCart(bump){
+  const badge = $('#cart-badge');
+  badge.textContent = cartCount();
+  if(bump){ badge.classList.add('bump'); setTimeout(() => badge.classList.remove('bump'), 340); }
+  $('#drawer-total').textContent = eur(cartTotal());
+  $('#drawer-empty').style.display = cart.size ? 'none' : 'block';
+  $('#drawer-order').disabled = !cart.size;
+  $('#drawer-list').innerHTML = [...cart.entries()].map(([key,i]) => `
+    <li>${i.img ? `<img src="${i.img}" alt="">` : ''}
+      <div class="d-info"><b>${i.name}</b><span>${i.price ? eur(i.price) + ' each' : 'On request'}</span></div>
+      <div class="stepper">
+        <button data-dec="${key}" aria-label="Less">−</button><span>${i.qty}</span>
+        <button data-inc="${key}" aria-label="More">+</button>
+      </div>
+      <b>${i.price ? eur(i.price * i.qty) : '—'}</b>
+    </li>`).join('');
+  $$('[data-inc]').forEach(b => b.onclick = () => changeQty(b.dataset.inc, 1));
+  $$('[data-dec]').forEach(b => b.onclick = () => changeQty(b.dataset.dec, -1));
+  syncRailButtons();
+}
+function changeQty(key, d){
+  const i = cart.get(key); if(!i) return;
+  if(cartHook && cartHook(key, d) === false) return;
+  i.qty += d;
+  if(i.qty <= 0) cart.delete(key);
+  renderCart(false);
+}
+function addToCart(key, item, silent){
+  if(cart.has(key)) cart.get(key).qty++;
+  else cart.set(key, {...item, qty:1});
+  renderCart(true);
+  if(!silent) toast(item.name + ' added');
+}
+const drawer = $('#drawer'), shade = $('#drawer-shade');
+function openDrawer(o){ drawer.classList.toggle('on', o); shade.classList.toggle('on', o); }
+$('#cart-btn').onclick = () => openDrawer(true);
+$('#drawer-close').onclick = () => openDrawer(false);
+shade.onclick = () => openDrawer(false);
+addEventListener('keydown', e => { if(e.key === 'Escape') openDrawer(false); });
+$('#drawer-order').onclick = () => {
+  const lines = [SITE.name + ' — Order / Enquiry',
+    ...[...cart.values()].map(i => `${i.qty} × ${i.name}${i.price ? ' — ' + eur(i.price * i.qty) : ''}`),
+    'Total: ' + eur(cartTotal()) + ' (demo prices)'];
+  open('https://wa.me/923012481127?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+  toast('Opening WhatsApp with your order');
+};
+
+/* rail */
+$('#rail').innerHTML = ITEMS.map(i => `
+  <article class="rail-card">
+    <div class="img-wrap"><img src="${i.img}" alt="${i.name}" loading="lazy" draggable="false"></div>
+    <div class="rc-body"><span class="rc-tag">${i.tag}</span><h3>${i.name}</h3><p>${i.desc}</p>
+      <div class="rc-foot"><span>${i.price ? eur(i.price) : 'Reference'}<small>${i.price ? 'demo price' : 'tap + to enquire'}</small></span>
+      <button class="add-btn" data-rail="${i.id}" aria-label="Add ${i.name}">+</button></div>
+    </div>
+  </article>`).join('');
+function syncRailButtons(){
+  $$('[data-rail]').forEach(b => {
+    const inCart = cart.has(b.dataset.rail);
+    b.classList.toggle('added', inCart);
+    b.textContent = inCart ? '✓' : '+';
+  });
+}
+$$('[data-rail]').forEach(b => b.onclick = () => {
+  const i = ITEMS.find(x => x.id === b.dataset.rail);
+  addToCart(i.id, {name:i.name, price:i.price, img:i.img});
 });
+const rail = $('#rail');
+$('#rail-next').onclick = () => rail.scrollBy({left:430, behavior:'smooth'});
+$('#rail-prev').onclick = () => rail.scrollBy({left:-430, behavior:'smooth'});
+let dragging = false, startX = 0, startScroll = 0;
+rail.addEventListener('pointerdown', e => { dragging = true; startX = e.clientX; startScroll = rail.scrollLeft; rail.classList.add('dragging'); });
+addEventListener('pointermove', e => { if(dragging) rail.scrollLeft = startScroll - (e.clientX - startX); });
+addEventListener('pointerup', () => { dragging = false; rail.classList.remove('dragging'); });
+
+/* booking / enquiry form */
+let summaryText = '';
+function setSummary(t){ summaryText = t; const el = $('#book-summary'); if(el) el.textContent = t; }
+const dateInput = $('#f-date');
+if(dateInput) dateInput.min = new Date().toISOString().split('T')[0];
+$('#book-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const lines = [SITE.name + ' — ' + SITE.formTitle,
+    'Name: ' + $('#f-name').value,
+    'Date: ' + $('#f-date').value,
+    SITE.formSelectLabel + ': ' + $('#f-select').value];
+  if(summaryText) lines.push(summaryText);
+  if(cart.size) lines.push('Items: ' + [...cart.values()].map(i => `${i.qty} × ${i.name}`).join(', ') + ' — ' + eur(cartTotal()));
+  open('https://wa.me/923012481127?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+  toast('Opening WhatsApp — nothing is confirmed until we reply');
+});
+renderCart(false);
+
+/* ---- solar savings calculator core ---- */
+let orient = SOLAR.orientations[0];
+$('#solar-orient').innerHTML = SOLAR.orientations.map((o,i) =>
+  `<button class="pill ${i === 0 ? 'active' : ''}" data-orient="${i}">${o.label}</button>`).join('');
+function renderSolar(){
+  const roof = +$('#solar-roof').value, bill = +$('#solar-bill').value;
+  $('#solar-roof-out').textContent = roof + ' m²';
+  $('#solar-bill-out').textContent = eur(bill) + ' / month';
+  const panels = Math.max(4, Math.floor(roof / 2.1));
+  const kwp = panels * 0.44;
+  const battery = $('#solar-battery').checked;
+  const yieldKwh = kwp * 980 * orient.factor;
+  const selfUse = battery ? 0.85 : 0.62;
+  const savings = Math.min(bill * 12, yieldKwh * selfUse * 0.34 + yieldKwh * (1 - selfUse) * 0.082);
+  const price = kwp * 1450 + 1600 + (battery ? 5200 : 0);
+  const payback = price / Math.max(1, savings);
+  $('#solar-panels').textContent = panels + ' panels · ' + kwp.toFixed(1) + ' kWp';
+  $('#solar-yield').textContent = Math.round(yieldKwh).toLocaleString('en-US') + ' kWh / year';
+  $('#solar-savings').textContent = eur(savings) + ' / year';
+  $('#solar-price').textContent = eur(price);
+  $('#solar-payback').textContent = payback.toFixed(1) + ' years';
+  $('#solar-progress').style.width = Math.min(100, savings / (bill * 12) * 100) + '%';
+  $('#solar-hint').textContent = 'Covers about ' + Math.round(savings / (bill * 12) * 100) + '% of your current bill' +
+    (battery ? ' with the battery storing your evenings.' : '. A battery would push this higher.');
+  setSummary(`Solar estimate: ${roof} m² roof, ${eur(bill)}/month bill, ${orient.label} — ${panels} panels (${kwp.toFixed(1)} kWp)${battery ? ' + battery' : ''}, about ${eur(price)}, saving roughly ${eur(savings)}/year, payback ~${payback.toFixed(1)} years. Indicative only.`);
+}
+$$('[data-orient]').forEach(b => b.onclick = () => {
+  $$('[data-orient]').forEach(x => x.classList.remove('active')); b.classList.add('active');
+  orient = SOLAR.orientations[+b.dataset.orient]; renderSolar();
+});
+$('#solar-roof').addEventListener('input', renderSolar);
+$('#solar-bill').addEventListener('input', renderSolar);
+$('#solar-battery').addEventListener('change', renderSolar);
+renderSolar();

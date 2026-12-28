@@ -1,10 +1,12 @@
-# SolarNest Energy — Rooftop solar & batteries
+# SolarNest Energy — Freiburg (Premium)
 
-Roman Urdu guide: ye Europe batch ki website hai (Freiburg). Browser mein `index.html` kholo,
-search/filter/sort use karo, item cart/booking mein daalo, phir WhatsApp button se order
-923012481127 par bhejo. Footer mein email aibcsuleman2105@gmail.com hai.
+Roman Urdu guide: ye premium standard par dobara banayi gayi website hai.
+Browser mein `index.html` kholo. Scroll karne par hero tasveer zoom hoti hai.
 
-- Data badalna ho to `data.js` mein naam, category, price (€) aur description edit karo.
-- Admin form se add kiya item sirf isi browser ke localStorage mein save hota hai.
-- Real login/payment/orders database ke liye backend/hosting chahiye; ye abhi demo storefront hai.
-- Kisi real brand ka naam/logo copy nahi kiya gaya.
+- Interactive core: Solar calculator: roof area aur monthly bill sliders, orientation, battery toggle — panels/kWp, yearly yield, savings, system price aur payback live. Quote WhatsApp par jata hai.
+- Neeche drag hone wali rail hai, item add karo to Quote drawer khulta hai,
+  order WhatsApp 923012481127 par jata hai. Footer mein email aibcsuleman2105@gmail.com hai.
+- Prices demo hain, asal business ke rates lagane honge. Tasveerein sample ke liye web se
+  hain; asal client site par un ki apni/licensed tasveerein lagengi.
+- Bina backend ke order/booking WhatsApp par jati hai; real payment/database ke liye hosting chahiye.
+- Naam placeholder hai — domain/trademark check kiye baghair paisa mat lagana.
